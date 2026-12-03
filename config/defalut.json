@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "toggle_key": "insert",
+    "font_size": 14
+  },
+  "esp": {
+    "enabled": false,
+    "boxes": true,
+    "names": false,
+    "health_bars": true,
+    "max_distance": 2500
+  },
+  "timers": {
+    "rune": { "enabled": true, "sound": true },
+    "stack": { "enabled": true, "sound": true, "offset_ms": 10000 },
+    "roshan": { "enabled": true, "sound": false }
+  },
+  "misc": {
+    "camera_distance": 1200.0,
+    "fov": 90.0
+  }
+}
