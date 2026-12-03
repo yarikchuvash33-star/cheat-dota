@@ -1,0 +1,14 @@
+{
+  "combos": {
+    "invoker_coldsnap_tornado_meteor": {
+      "hero": "npc_dota_hero_invoker",
+      "enabled": false,
+      "steps": [
+        { "ability": "invoker_cold_snap", "key": "Q", "delay_ms": 80 },
+        { "ability": "invoker_tornado",   "key": "W", "delay_ms": 120 },
+        { "ability": "invoker_meteor",    "key": "E", "delay_ms": 150 },
+        { "ability": "invoker_deafening_blast", "key": "R", "delay_ms": 100 }
+      ]
+    }
+  }
+}
