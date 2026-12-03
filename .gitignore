@@ -1,0 +1,12 @@
+build/
+out/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+.vs/
+imgui/
+_third_party/
+schema-dump/
+internal-sdk/
