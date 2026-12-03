@@ -1,0 +1,11 @@
+{
+  "default": { "enabled": true, "radius": 600, "priority": 1, "require_hex": true },
+  "heroes": {
+    "npc_dota_hero_axe":       { "enabled": true,  "radius": 500, "priority": 2 },
+    "npc_dota_hero_legion_commander": { "enabled": true, "radius": 550, "priority": 1 },
+    "npc_dota_hero_pudge":     { "enabled": false },
+    "npc_dota_hero_invoker":   { "enabled": true,  "radius": 700, "priority": 1 },
+    "npc_dota_hero_huskar":    { "enabled": true,  "radius": 500, "priority": 2 },
+    "npc_dota_hero_slark":     { "enabled": true,  "radius": 450, "priority": 2 }
+  }
+}
