@@ -1,0 +1,9 @@
+{
+  "items": {
+    "phase_boots": { "enabled": false, "slot": 2, "condition": "hp_below", "threshold": 40.0, "cooldown_safety_ms": 500 },
+    "power_treads": { "enabled": false, "slot": 1, "mode": "auto_attribute", "attribute": "strength" },
+    "armlet": { "enabled": false, "slot": 3, "condition": "hp_below", "threshold": 55.0, "hysteresis": 5.0 },
+    "soul_ring": { "enabled": false, "slot": 4, "condition": "mana_below", "threshold": 30.0 },
+    "magic_wand": { "enabled": false, "slot": 5, "condition": "charges_above", "threshold": 10 }
+  }
+}
