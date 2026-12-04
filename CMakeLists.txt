@@ -46,4 +46,4 @@ target_link_libraries(umbrella_preview PRIVATE d3d11 dxgi)
 # ==========================================
 add_executable(umbrella_launcher WIN32
     src/launcher.cpp)
-target_link_libraries(umbrella_launcher PRIVATE ws2_32 shell32)
+target_link_libraries(umbrella_launcher PRIVATE ws2_32 shell32 gdi32 user32)
