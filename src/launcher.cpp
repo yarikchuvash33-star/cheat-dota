@@ -7,6 +7,8 @@
 #include <shellapi.h>
 #include <string>
 
+#pragma execution_character_set("utf-8")
+
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "gdi32.lib")
@@ -54,8 +56,9 @@ bool IsGsiListening() {
         WSACleanup();
         return false;
     }
-    DWORD timeout = 250;
+    DWORD timeout = 100;
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout), sizeof(timeout));
+    setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&timeout), sizeof(timeout));
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
@@ -68,7 +71,7 @@ bool IsGsiListening() {
 
 void RefreshStatus() {
     g_dotaRunning = IsProcessRunning(L"dota2.exe");
-    g_gsiListening = IsGsiListening();
+    // g_gsiListening = IsGsiListening(); // Отключено для предотвращения зависаний
     if (g_hwnd) InvalidateRect(g_hwnd, NULL, FALSE);
 }
 
@@ -236,11 +239,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = instance;
-    
-    // ВОТ ЗДЕСЬ БЫЛА ПРОБЛЕМА. Мы полностью убрали LoadCursorW, 
-    // чтобы компилятор не ебал мозги.
     wc.hCursor = NULL; 
-    
     wc.hbrBackground = NULL;
     wc.lpszClassName = kClassName;
     if (!RegisterClassExW(&wc)) return 1;
