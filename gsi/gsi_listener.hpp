@@ -1,0 +1,57 @@
+#pragma once
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <string>
+#include <functional>
+#include <thread>
+#pragma comment(lib, "ws2_32.lib")
+
+class GsiListener {
+public:
+    using Handler = std::function<void(const std::string&)>;
+
+    bool Start(int port, Handler handler) {
+        WSADATA wsa{};
+        if (WSAStartup(MAKEWORD(2,2), &wsa) != 0) return false;
+        sock_ = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        if (sock_ == INVALID_SOCKET) return false;
+
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(static_cast<u_short>(port));
+        if (bind(sock_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) return false;
+        if (listen(sock_, SOMAXCONN) == SOCKET_ERROR) return false;
+
+        handler_ = std::move(handler);
+        running_ = true;
+        thread_ = std::thread([this]{ Loop(); });
+        return true;
+    }
+
+    void Stop() {
+        running_ = false;
+        if (sock_ != INVALID_SOCKET) { closesocket(sock_); sock_ = INVALID_SOCKET; }
+        if (thread_.joinable()) thread_.join();
+        WSACleanup();
+    }
+
+private:
+    void Loop() {
+        while (running_) {
+            SOCKET client = accept(sock_, nullptr, nullptr);
+            if (client == INVALID_SOCKET) continue;
+            char buf[8192]{};
+            int n = recv(client, buf, sizeof(buf) - 1, 0);
+            if (n > 0 && handler_) handler_(std::string(buf, n));
+            const char* ok = "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
+            send(client, ok, static_cast<int>(strlen(ok)), 0);
+            closesocket(client);
+        }
+    }
+
+    SOCKET sock_ = INVALID_SOCKET;
+    bool running_ = false;
+    std::thread thread_;
+    Handler handler_;
+};
