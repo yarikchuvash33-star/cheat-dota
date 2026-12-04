@@ -241,7 +241,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = instance;
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.hCursor = LoadCursorW(GetModuleHandleW(nullptr), IDC_ARROW); // ИСПРАВЛЕНО
     wc.hbrBackground = nullptr;
     wc.lpszClassName = kClassName;
     if (!RegisterClassExW(&wc)) return 1;
@@ -250,7 +250,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     AdjustWindowRect(&bounds, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
     HWND hwnd = CreateWindowExW(0, kClassName, L"UMBRELLA Launcher", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, bounds.right - bounds.left, bounds.bottom - bounds.top,
-        nullptr, nullptr, instance, nullptr);
+        GetModuleHandleW(nullptr), nullptr, instance, nullptr); // ИСПРАВЛЕНО
     if (!hwnd) return 1;
     ShowWindow(hwnd, showCommand);
     UpdateWindow(hwnd);
