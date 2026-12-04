@@ -4,6 +4,8 @@
 #include <string>
 #include <functional>
 #include <thread>
+#include <vector>
+
 #pragma comment(lib, "ws2_32.lib")
 
 class GsiListener {
@@ -41,9 +43,28 @@ private:
         while (running_) {
             SOCKET client = accept(sock_, nullptr, nullptr);
             if (client == INVALID_SOCKET) continue;
-            char buf[8192]{};
-            int n = recv(client, buf, sizeof(buf) - 1, 0);
-            if (n > 0 && handler_) handler_(std::string(buf, n));
+            
+            std::string request;
+            char buf[4096];
+            int n = 0;
+            
+            // ИСПРАВЛЕНО: Читаем HTTP-запрос в цикле, пока не найдем конец заголовков
+            while ((n = recv(client, buf, sizeof(buf), 0)) > 0) {
+                request.append(buf, n);
+                // Ищем конец заголовков (двойной перенос строки)
+                if (request.find("\r\n\r\n") != std::string::npos) {
+                    break;
+                }
+            }
+
+            if (!request.empty() && handler_) {
+                // Находим начало JSON-тела (после заголовков)
+                auto pos = request.find("\r\n\r\n");
+                if (pos != std::string::npos) {
+                    handler_(request.substr(pos + 4));
+                }
+            }
+
             const char* ok = "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
             send(client, ok, static_cast<int>(strlen(ok)), 0);
             closesocket(client);
