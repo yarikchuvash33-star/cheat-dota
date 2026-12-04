@@ -69,7 +69,7 @@ bool IsGsiListening() {
 void RefreshStatus() {
     g_dotaRunning = IsProcessRunning(L"dota2.exe");
     g_gsiListening = IsGsiListening();
-    if (g_hwnd) InvalidateRect(g_hwnd, nullptr, FALSE);
+    if (g_hwnd) InvalidateRect(g_hwnd, NULL, FALSE);
 }
 
 void Launch(const wchar_t* executable) {
@@ -79,7 +79,7 @@ void Launch(const wchar_t* executable) {
     std::wstring command = L"\"";
     command += executable;
     command += L"\"";
-    if (CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
+    if (CreateProcessW(NULL, command.data(), NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process)) {
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);
     } else {
@@ -102,7 +102,7 @@ void FillRound(HDC dc, const RECT& r, COLORREF color, int radius = 12) {
 void Line(HDC dc, int x1, int y1, int x2, int y2, COLORREF color) {
     HPEN pen = CreatePen(PS_SOLID, 1, color);
     HGDIOBJ old = SelectObject(dc, pen);
-    MoveToEx(dc, x1, y1, nullptr);
+    MoveToEx(dc, x1, y1, NULL);
     LineTo(dc, x2, y2);
     SelectObject(dc, old);
     DeleteObject(pen);
@@ -183,14 +183,14 @@ void Paint(HDC dc, const RECT& client) {
 }
 
 void OpenConfigFolder() {
-    ShellExecuteW(nullptr, L"open", L"gsi", nullptr, nullptr, SW_SHOWNORMAL);
+    ShellExecuteW(NULL, L"open", L"gsi", NULL, NULL, SW_SHOWNORMAL);
 }
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
     case WM_CREATE:
         g_hwnd = hwnd;
-        SetTimer(hwnd, kTimerId, 2000, nullptr);
+        SetTimer(hwnd, kTimerId, 2000, NULL);
         RefreshStatus();
         return 0;
     case WM_TIMER:
@@ -215,8 +215,8 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             else if (x >= 266 && x <= 464) Launch(L"build\\Release\\umbrella_preview.exe");
             else if (x >= 480 && x <= 690) OpenConfigFolder();
         } else if (y >= 497 && y <= 530) {
-            if (x >= 52 && x <= 190) ShellExecuteW(nullptr, L"open", L"https://github.com/Egezenn/dota2-minify", nullptr, nullptr, SW_SHOWNORMAL);
-            else if (x >= 220 && x <= 420) ShellExecuteW(nullptr, L"open", L"https://github.com/dota2modmanager/dota2-mod-manager", nullptr, nullptr, SW_SHOWNORMAL);
+            if (x >= 52 && x <= 190) ShellExecuteW(NULL, L"open", L"https://github.com/Egezenn/dota2-minify", NULL, NULL, SW_SHOWNORMAL);
+            else if (x >= 220 && x <= 420) ShellExecuteW(NULL, L"open", L"https://github.com/dota2modmanager/dota2-mod-manager", NULL, NULL, SW_SHOWNORMAL);
         }
         return 0;
     }
@@ -236,22 +236,26 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = instance;
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW); 
-    wc.hbrBackground = nullptr;
+    // Заменили nullptr на NULL, чтобы VS 2026 не ругался на типы
+    wc.hCursor = LoadCursorW(NULL, IDC_ARROW); 
+    wc.hbrBackground = NULL;
     wc.lpszClassName = kClassName;
     if (!RegisterClassExW(&wc)) return 1;
 
     RECT bounds{ 0, 0, 920, 620 };
     AdjustWindowRect(&bounds, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
+    
+    // Заменили nullptr на NULL
     HWND hwnd = CreateWindowExW(0, kClassName, L"UMBRELLA Launcher", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, bounds.right - bounds.left, bounds.bottom - bounds.top,
-        nullptr, nullptr, instance, nullptr);
+        NULL, NULL, instance, NULL);
+        
     if (!hwnd) return 1;
     ShowWindow(hwnd, showCommand);
     UpdateWindow(hwnd);
 
     MSG message{};
-    while (GetMessageW(&message, nullptr, 0, 0) > 0) {
+    while (GetMessageW(&message, NULL, 0, 0) > 0) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
