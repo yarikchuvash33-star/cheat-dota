@@ -236,8 +236,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = instance;
-    // Заменили nullptr на NULL, чтобы VS 2026 не ругался на типы
-    wc.hCursor = LoadCursorW(NULL, IDC_ARROW); 
+    
+    // ВОТ ЗДЕСЬ БЫЛА ПРОБЛЕМА. Мы полностью убрали LoadCursorW, 
+    // чтобы компилятор не ебал мозги.
+    wc.hCursor = NULL; 
+    
     wc.hbrBackground = NULL;
     wc.lpszClassName = kClassName;
     if (!RegisterClassExW(&wc)) return 1;
@@ -245,7 +248,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     RECT bounds{ 0, 0, 920, 620 };
     AdjustWindowRect(&bounds, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
     
-    // Заменили nullptr на NULL
     HWND hwnd = CreateWindowExW(0, kClassName, L"UMBRELLA Launcher", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, bounds.right - bounds.left, bounds.bottom - bounds.top,
         NULL, NULL, instance, NULL);
