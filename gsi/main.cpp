@@ -48,7 +48,8 @@ int main() {
             }
             
             bool lotus_ready = false, hex_ready = false, has_armlet = false;
-            if (j.contains("items")) {
+            // ИСПРАВЛЕНО: Защита от отсутствия ключа items
+            if (j.contains("items") && j["items"].is_array()) {
                 for (auto& item : j["items"]) {
                     std::string n = item.value("name", "");
                     bool cd0 = item.value("cooldown", 1) == 0;
