@@ -1,7 +1,8 @@
-#include <windows.h>
+##include <windows.h>
 #include <string>
 #include <shellapi.h>
 #include <winsock2.h>
+#include <TlHelp32.h> // ИСПРАВЛЕНО: добавлен инклюд для снимков процессов
 
 #pragma comment(lib, "shellapi.lib")
 #pragma comment(lib, "ws2_32.lib")
@@ -92,4 +93,10 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR, int) {
     while (GetMessageW(&msg, nullptr, 0, 0)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
     UnregisterClassW(wc.lpszClassName, hInst);
     return 0;
-}
+}include <windows.h>
+#include <string>
+#include <shellapi.h>
+#include <winsock2.h>
+
+#pragma comment(lib, "shellapi.lib")
+#pragma comment(lib, "ws2_32.lib")
