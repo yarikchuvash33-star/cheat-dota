@@ -1,5 +1,4 @@
-// UMBRELLA Launcher - standalone Win32 UI (no additional dependencies)
-// Keeps the existing project layout and executable paths.
+// UMBRELLA Launcher - standalone Win32 UI
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <windows.h>
@@ -84,7 +83,7 @@ void Launch(const wchar_t* executable) {
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);
     } else {
-        MessageBoxW(g_hwnd, L"Не удалось запустить файл. Проверьте, что проект собран и папка build находится рядом с лаунчером.", L"UMBRELLA", MB_OK | MB_ICONWARNING);
+        MessageBoxW(g_hwnd, L"Не удалось запустить файл.", L"UMBRELLA", MB_OK | MB_ICONWARNING);
     }
 }
 
@@ -143,7 +142,6 @@ void Paint(HDC dc, const RECT& client) {
     FillRect(dc, &client, bg);
     DeleteObject(bg);
 
-    // Header
     DrawTextAt(dc, L"UMBRELLA", 30, 24, 27, kText, FW_BOLD);
     DrawTextAt(dc, L"DOTA 2 COMPANION", 32, 57, 10, kMuted, FW_SEMIBOLD);
     DrawTextAt(dc, L"v0.1.0", width - 92, 34, 12, kMuted);
@@ -152,7 +150,6 @@ void Paint(HDC dc, const RECT& client) {
     DrawTextAt(dc, L"Панель управления", 30, 105, 23, kText, FW_SEMIBOLD);
     DrawTextAt(dc, L"Состояние приложения и локального подключения", 32, 137, 13, kMuted);
 
-    // Status cards
     RECT dotaCard{ 30, 174, width / 2 - 10, 244 };
     RECT gsiCard{ width / 2 + 10, 174, width - 30, 244 };
     DrawCard(dc, dotaCard);
@@ -164,7 +161,6 @@ void Paint(HDC dc, const RECT& client) {
     DrawTextAt(dc, L"GAME STATE INTEGRATION", gsiCard.left + 42, gsiCard.top + 13, 12, kMuted, FW_SEMIBOLD);
     DrawTextAt(dc, g_gsiListening ? L"Подключено · localhost:3000" : L"Ожидание · localhost:3000", gsiCard.left + 42, gsiCard.top + 34, 16, g_gsiListening ? kGreen : kYellow, FW_SEMIBOLD);
 
-    // Main action panel
     RECT mainCard{ 30, 264, width - 30, 430 };
     DrawCard(dc, mainCard);
     DrawTextAt(dc, L"Быстрый запуск", 52, 286, 18, kText, FW_SEMIBOLD);
@@ -173,7 +169,6 @@ void Paint(HDC dc, const RECT& client) {
     DrawButton(dc, RECT{ 266, 355, 464, 405 }, L"Открыть меню");
     DrawButton(dc, RECT{ 480, 355, 690, 405 }, L"Папка конфигурации");
 
-    // Footer cards
     const int footerY = 450;
     RECT info{ 30, footerY, width - 30, height - 54 };
     DrawCard(dc, info);
@@ -241,7 +236,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = instance;
-    wc.hCursor = LoadCursorW(GetModuleHandleW(nullptr), IDC_ARROW); // ИСПРАВЛЕНО
+    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW); 
     wc.hbrBackground = nullptr;
     wc.lpszClassName = kClassName;
     if (!RegisterClassExW(&wc)) return 1;
@@ -250,7 +245,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     AdjustWindowRect(&bounds, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
     HWND hwnd = CreateWindowExW(0, kClassName, L"UMBRELLA Launcher", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, bounds.right - bounds.left, bounds.bottom - bounds.top,
-        GetModuleHandleW(nullptr), nullptr, instance, nullptr); // ИСПРАВЛЕНО
+        nullptr, nullptr, instance, nullptr);
     if (!hwnd) return 1;
     ShowWindow(hwnd, showCommand);
     UpdateWindow(hwnd);
